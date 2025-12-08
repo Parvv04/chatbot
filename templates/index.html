@@ -4,349 +4,954 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI Chatbot</title>
-
     <style>
-        body {
+        * {
             margin: 0;
-            background: #f2f3f5;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            height: 100vh;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        #chat-container {
-            width: 100%;
-            max-width: 450px;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
             height: 100vh;
-            background: white;
+            display: flex;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: 280px;
+            background: #202123;
+            color: #fff;
             display: flex;
             flex-direction: column;
-            border-left: 1px solid #ddd;
-            border-right: 1px solid #ddd;
+            height: 100vh;
+            border-right: 1px solid #444;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #444;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4c6ef5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: #3f5ae0;
+        }
+
+        .new-chat-btn i {
+            font-size: 16px;
+        }
+
+        #chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .chat-item {
+            padding: 12px;
+            margin: 4px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background: #2d2d2d;
+        }
+
+        .chat-item.active {
+            background: #343541;
+        }
+
+        .chat-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+
+        .chat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-title {
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 2px;
+        }
+
+        .chat-actions {
+            display: none;
+            gap: 4px;
+        }
+
+        .chat-item:hover .chat-actions {
+            display: flex;
+        }
+
+        .chat-action-btn {
+            background: transparent;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .chat-action-btn:hover {
+            background: #444;
+            color: white;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid #444;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Main Chat Area */
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #ffffff;
         }
 
         #header {
-            background: #4c6ef5;
-            color: white;
-            padding: 15px;
-            font-size: 20px;
-            text-align: center;
+            padding: 16px 24px;
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        #session-info {
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-title-input {
+            font-size: 18px;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 4px;
+            min-width: 200px;
+            max-width: 400px;
+        }
+
+        .chat-title-input:focus {
+            outline: none;
+            background: #f5f5f5;
+        }
+
+        .save-btn {
+            background: #4c6ef5;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
             font-size: 12px;
-            opacity: 0.8;
-            background: rgba(255, 255, 255, 0.2);
+            display: none;
+        }
+
+        .save-btn.visible {
+            display: block;
+        }
+
+        #user-info {
+            font-size: 12px;
+            color: #666;
+            background: #f5f5f5;
             padding: 4px 8px;
             border-radius: 12px;
         }
 
-        #clear-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        #clear-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        #messages {
+        #messages-container {
             flex: 1;
-            padding: 15px;
             overflow-y: auto;
+            padding: 24px;
+            background: #ffffff;
         }
 
-        .bubble {
-            max-width: 75%;
-            padding: 10px 14px;
-            border-radius: 16px;
-            margin-bottom: 10px;
-            line-height: 1.4;
-            animation: fadeIn 0.2s ease-in;
+        .message {
+            max-width: 800px;
+            margin: 0 auto 24px;
+            display: flex;
+            gap: 16px;
+            animation: fadeIn 0.3s ease-out;
         }
 
-        .user {
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
             background: #4c6ef5;
             color: white;
-            margin-left: auto;
-            border-bottom-right-radius: 0;
         }
 
-        .bot {
-            background: #e9ecef;
+        .bot-avatar {
+            background: #10a37f;
+            color: white;
+        }
+
+        .message-content {
+            flex: 1;
+            padding-top: 4px;
+        }
+
+        .message-text {
+            line-height: 1.5;
+            font-size: 15px;
             color: #333;
-            margin-right: auto;
-            border-bottom-left-radius: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
         }
 
-        .system-msg {
-            background: #fff3cd;
-            color: #856404;
-            max-width: 90%;
-            margin: 10px auto;
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        #welcome-screen {
+            max-width: 800px;
+            margin: 80px auto;
             text-align: center;
-            font-size: 12px;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid #ffeaa7;
+            padding: 40px;
+            color: #666;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
+        #welcome-screen h1 {
+            font-size: 32px;
+            margin-bottom: 16px;
+            color: #333;
         }
 
+        #welcome-screen p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Input Area */
         #input-area {
-            padding: 10px;
-            border-top: 1px solid #ddd;
+            padding: 20px 24px;
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .input-wrapper {
             display: flex;
-            gap: 8px;
+            gap: 12px;
+            align-items: center;
         }
 
         #message-input {
             flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 15px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            line-height: 1.5;
+            font-family: inherit;
+        }
+
+        #message-input:focus {
+            outline: none;
+            border-color: #4c6ef5;
+            box-shadow: 0 0 0 2px rgba(76, 110, 245, 0.1);
         }
 
         #send-btn {
             background: #4c6ef5;
             color: white;
-            padding: 12px 18px;
             border: none;
+            width: 44px;
+            height: 44px;
             border-radius: 12px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            flex-shrink: 0;
         }
 
         #send-btn:hover {
             background: #3f5ae0;
         }
 
-        #typing {
-            font-size: 13px;
-            opacity: 0.7;
-            padding-left: 10px;
-            padding-bottom: 5px;
+        #send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #typing-indicator {
+            text-align: center;
+            padding: 8px;
+            color: #666;
+            font-size: 14px;
             display: none;
         }
 
-        #welcome-msg {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-            font-style: italic;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .timestamp {
-            font-size: 10px;
-            opacity: 0.6;
-            margin-top: 4px;
-            text-align: right;
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4c6ef5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Export button */
+        .export-btn {
+            background: #10a37f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .export-btn:hover {
+            background: #0d8c6c;
         }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-
 <body>
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i class="fas fa-plus"></i>
+                New Chat
+            </button>
+        </div>
 
-<div id="chat-container">
-    <div id="header">
-        <span>AI Chatbot</span>
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span id="session-info">New Chat</span>
-            <button id="clear-btn" title="Clear chat history">Clear</button>
+        <!-- Add in sidebar-header section, after the new chat button -->
+        <div style="margin-top: 10px;">
+            <input type="text" id="chat-search" placeholder="Search chats..." 
+                style="width: 100%; padding: 8px 12px; background: #2d2d2d; 
+                        border: 1px solid #444; border-radius: 6px; color: white; 
+                        font-size: 13px;">
+        </div>
+        
+        <div id="chat-list">
+            <!-- Chat items will be loaded here -->
+        </div>
+        
+        <div class="sidebar-footer">
+            <div>User ID: <span id="user-id-display"></span></div>
+            <div style="margin-top: 4px; font-size: 11px;">Chats are saved in database</div>
         </div>
     </div>
 
-    <div id="messages">
-        <div id="welcome-msg">
-            <p>Welcome to AI Chatbot!</p>
-            <p>Start a new conversation. Each session is independent.</p>
-            <p style="font-size: 12px; margin-top: 10px;">
-                Type <code>/clear</code> or click Clear button to start fresh
-            </p>
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Header -->
+        <div id="header">
+            <div class="chat-header-info">
+                <input type="text" 
+                    id="chat-title-input" 
+                    class="chat-title-input" 
+                    placeholder="Chat Title" 
+                    maxlength="50">
+                <button id="save-title-btn" class="save-btn">Save</button>
+                <button id="export-btn" class="export-btn" title="Export chat">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            <div id="user-info">
+                <i class="fas fa-user"></i>
+                <span id="current-chat-id"></span>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div id="messages-container">
+            <div id="welcome-screen">
+                <h1>Welcome to AI Chatbot</h1>
+                <p>Start a new conversation or select an existing chat from the sidebar. Your conversations are automatically saved.</p>
+                <p style="margin-top: 20px; color: #999; font-size: 14px;">
+                    <i class="fas fa-lightbulb"></i> The chatbot remembers your entire conversation history in each chat!
+                </p>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="typing-indicator">
+            <span class="spinner"></span>
+            AI is thinking...
+        </div>
+
+        <!-- Input Area -->
+        <div id="input-area">
+            <div class="input-wrapper">
+                <textarea 
+                    id="message-input" 
+                    placeholder="Message AI Chatbot..."
+                    rows="1"></textarea>
+                <button id="send-btn" title="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
         </div>
     </div>
-    <div id="typing">Bot is typing...</div>
 
-    <div id="input-area">
-        <input id="message-input" type="text" placeholder="Type a message..." />
-        <button id="send-btn">Send</button>
-    </div>
-</div>
+    <script>
+        // DOM Elements
+        const chatList = document.getElementById('chat-list');
+        const newChatBtn = document.getElementById('new-chat-btn');
+        const messagesContainer = document.getElementById('messages-container');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const chatTitleInput = document.getElementById('chat-title-input');
+        const saveTitleBtn = document.getElementById('save-title-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const currentChatIdDisplay = document.getElementById('current-chat-id');
+        const userIdDisplay = document.getElementById('user-id-display');
 
-<script>
-    const messagesDiv = document.getElementById("messages");
-    const input = document.getElementById("message-input");
-    const sendBtn = document.getElementById("send-btn");
-    const typingIndicator = document.getElementById("typing");
-    const sessionInfo = document.getElementById("session-info");
-    const clearBtn = document.getElementById("clear-btn");
-    const welcomeMsg = document.getElementById("welcome-msg");
+        // State
+        let currentChatId = null;
+        let chats = [];
+        let isTyping = false;
 
-    // Initialize chat
-    let chatHistory = [];
-    
-    // Load chat history from server
-    async function loadHistory() {
-        try {
-            const res = await fetch("/history");
-            const data = await res.json();
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadChats();
+            await loadCurrentChat();
+            updateUserIdDisplay();
             
-            if (data.history && data.history.length > 0) {
-                chatHistory = data.history;
-                welcomeMsg.style.display = 'none';
+            // Auto-resize textarea
+            messageInput.addEventListener('input', autoResizeTextarea);
+        });
+
+        // Auto-resize textarea
+        function autoResizeTextarea() {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+        }
+
+        // Update user ID display
+        function updateUserIdDisplay() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('user_id') || 'Guest';
+            userIdDisplay.textContent = userId.substring(0, 8);
+        }
+
+        // Load all chats
+        async function loadChats() {
+            try {
+                const response = await fetch('/chats');
+                const data = await response.json();
+                chats = data.chats || [];
+                renderChatList();
+            } catch (error) {
+                console.error('Error loading chats:', error);
+            }
+        }
+
+        // Render chat list in sidebar
+        function renderChatList() {
+            chatList.innerHTML = '';
+            
+            chats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+                chatItem.dataset.chatId = chat.id;
                 
-                // Display all messages from history
-                data.history.forEach(msg => {
-                    if (msg.role === 'user' || msg.role === 'assistant') {
-                        addMessage(msg.content, msg.role === 'user' ? 'user' : 'bot');
+                const timeAgo = formatTimeAgo(chat.updated_at);
+                
+                chatItem.innerHTML = `
+                    <div class="chat-icon">
+                        <i class="fas fa-comment${chat.id === currentChatId ? '-dots' : ''}"></i>
+                    </div>
+                    <div class="chat-content">
+                        <div class="chat-title" title="${chat.title}">${chat.title}</div>
+                        <div class="chat-time">${timeAgo}</div>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="chat-action-btn delete-chat" title="Delete chat">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Click to load chat
+                chatItem.addEventListener('click', (e) => {
+                    if (!e.target.closest('.chat-action-btn')) {
+                        loadChat(chat.id);
                     }
                 });
                 
-                // Update session info
-                updateSessionInfo();
-            }
-        } catch (err) {
-            console.error("Failed to load history:", err);
-        }
-    }
-    
-    // Update session info display
-    function updateSessionInfo() {
-        const messagesCount = chatHistory.length;
-        sessionInfo.textContent = `${messagesCount} message${messagesCount !== 1 ? 's' : ''}`;
-    }
-    
-    // Add a message to the UI
-    function addMessage(text, sender, isSystem = false) {
-        if (isSystem) {
-            const systemMsg = document.createElement("div");
-            systemMsg.classList.add("system-msg");
-            systemMsg.innerText = text;
-            messagesDiv.appendChild(systemMsg);
-        } else {
-            const bubble = document.createElement("div");
-            bubble.classList.add("bubble", sender);
-            bubble.innerText = text;
-            
-            // Add timestamp
-            const timestamp = document.createElement("div");
-            timestamp.classList.add("timestamp");
-            timestamp.innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            bubble.appendChild(timestamp);
-            
-            messagesDiv.appendChild(bubble);
-            welcomeMsg.style.display = 'none';
-        }
-        
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
-    
-    // Clear chat history
-    async function clearChat() {
-        if (confirm("Clear all chat messages and start fresh?")) {
-            try {
-                const res = await fetch("/clear", { method: "POST" });
-                const data = await res.json();
+                // Delete chat button
+                const deleteBtn = chatItem.querySelector('.delete-chat');
+                deleteBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Delete "${chat.title}"? This cannot be undone.`)) {
+                        await deleteChat(chat.id);
+                    }
+                });
                 
-                if (data.success) {
-                    // Clear UI
-                    messagesDiv.innerHTML = '';
-                    chatHistory = [];
-                    
-                    // Show welcome message again
-                    welcomeMsg.style.display = 'block';
-                    
-                    // Add system message
-                    addMessage("Chat history cleared. Starting fresh conversation.", null, true);
-                    
-                    // Update session info
-                    updateSessionInfo();
+                chatList.appendChild(chatItem);
+            });
+        }
+
+        // Format time ago - FIXED VERSION
+        function formatTimeAgo(timestamp) {
+            if (!timestamp) return '';
+            
+            // Convert timestamp (seconds since epoch) to Date object
+            const date = new Date(timestamp * 1000);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffSeconds = Math.floor(diffMs / 1000);
+            const diffMins = Math.floor(diffSeconds / 60);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffSeconds < 10) return 'Just now';
+            if (diffSeconds < 60) return `${diffSeconds} seconds ago`;
+            if (diffMins < 1) return 'Just now';
+            if (diffMins === 1) return '1 minute ago';
+            if (diffMins < 60) return `${diffMins} minutes ago`;
+            if (diffHours === 1) return '1 hour ago';
+            if (diffHours < 24) return `${diffHours} hours ago`;
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+            if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+            
+            // For older dates, show actual date
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+            });
+        }
+
+        // Format message timestamp
+        function formatMessageTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Load a specific chat
+        async function loadChat(chatId) {
+            try {
+                // Update UI
+                document.querySelectorAll('.chat-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                const chatItem = document.querySelector(`[data-chat-id="${chatId}"]`);
+                if (chatItem) {
+                    chatItem.classList.add('active');
                 }
-            } catch (err) {
-                console.error("Failed to clear history:", err);
-                addMessage("Failed to clear history. Please try again.", null, true);
+                
+                // Load messages
+                const response = await fetch(`/chat/${chatId}`);
+                if (!response.ok) throw new Error('Failed to load chat');
+                
+                const data = await response.json();
+                currentChatId = chatId;
+                currentChatIdDisplay.textContent = chatId.substring(0, 8);
+                
+                // Update title
+                const chat = chats.find(c => c.id === chatId);
+                if (chat) {
+                    chatTitleInput.value = chat.title;
+                }
+                
+                // Render messages
+                renderMessages(data.messages);
+                
+                // Hide welcome screen
+                welcomeScreen.style.display = 'none';
+                
+                // Save current chat to session
+                await fetch(`/chat/current`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: chatId })
+                });
+                
+            } catch (error) {
+                console.error('Error loading chat:', error);
+                showError('Failed to load chat');
             }
         }
-    }
-    
-    // Send message
-    async function sendMessage() {
-        const userText = input.value.trim();
-        if (!userText) return;
-        
-        addMessage(userText, "user");
-        input.value = "";
-        typingIndicator.style.display = "block";
-        
-        try {
-            const res = await fetch("/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: userText })
+
+        // Create new chat
+        async function createNewChat() {
+            try {
+                const response = await fetch('/chat/new', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    await loadChats();
+                    await loadChat(data.chat_id);
+                    messageInput.focus();
+                }
+            } catch (error) {
+                console.error('Error creating new chat:', error);
+                showError('Failed to create new chat');
+            }
+        }
+
+        // Delete chat
+        async function deleteChat(chatId) {
+            try {
+                const response = await fetch(`/chat/${chatId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    await loadChats();
+                    if (data.new_chat_id) {
+                        await loadChat(data.new_chat_id);
+                    }
+                }
+            } catch (error) {
+                console.error('Error deleting chat:', error);
+                showError('Failed to delete chat');
+            }
+        }
+
+        // Render messages
+        function renderMessages(messages) {
+            messagesContainer.innerHTML = '';
+            
+            if (!messages || messages.length === 0) {
+                welcomeScreen.style.display = 'block';
+                return;
+            }
+            
+            welcomeScreen.style.display = 'none';
+            
+            messages.forEach(msg => {
+                addMessageToUI(msg.content, msg.role, msg.timestamp);
             });
             
-            const data = await res.json();
+            scrollToBottom();
+        }
+
+        // Add message to UI
+        function addMessageToUI(content, role, timestamp = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
             
-            typingIndicator.style.display = "none";
+            const isUser = role === 'user';
+            const avatarClass = isUser ? 'user-avatar' : 'bot-avatar';
+            const avatarText = isUser ? 'You' : 'AI';
+            const time = timestamp ? formatMessageTime(timestamp) : new Date().toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
             
-            if (data.history_cleared) {
-                // Chat was cleared
-                chatHistory = [];
-                messagesDiv.innerHTML = '';
-                welcomeMsg.style.display = 'block';
-                addMessage(data.reply, null, true);
-            } else if (data.reply) {
-                addMessage(data.reply, "bot");
-                // Update session info
-                chatHistory.push({ role: 'user', content: userText });
-                chatHistory.push({ role: 'assistant', content: data.reply });
-                updateSessionInfo();
-            } else {
-                addMessage("Error: " + (data.error || "Unknown error"), null, true);
+            messageDiv.innerHTML = `
+                <div class="avatar ${avatarClass}">${avatarText}</div>
+                <div class="message-content">
+                    <div class="message-text">${content}</div>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Send message
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isTyping) return;
+            
+            // Add user message to UI
+            addMessageToUI(message, 'user');
+            messageInput.value = '';
+            autoResizeTextarea();
+            
+            // Show typing indicator
+            isTyping = true;
+            typingIndicator.style.display = 'block';
+            sendBtn.disabled = true;
+            scrollToBottom();
+            
+            try {
+                const response = await fetch('/chat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Add bot response to UI
+                addMessageToUI(data.reply, 'assistant');
+                
+                // Reload chats to update titles and timestamps
+                await loadChats();
+                
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addMessageToUI(`Error: ${error.message}`, 'assistant');
+            } finally {
+                // Hide typing indicator
+                isTyping = false;
+                typingIndicator.style.display = 'none';
+                sendBtn.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        // Update chat title
+        async function updateChatTitle() {
+            const newTitle = chatTitleInput.value.trim();
+            if (!newTitle || !currentChatId) return;
+            
+            try {
+                const response = await fetch(`/chat/${currentChatId}/title`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: newTitle })
+                });
+                
+                if (response.ok) {
+                    saveTitleBtn.classList.remove('visible');
+                    await loadChats();
+                }
+            } catch (error) {
+                console.error('Error updating title:', error);
+            }
+        }
+
+        // Export chat
+        async function exportChat() {
+            if (!currentChatId) {
+                alert('No chat selected to export.');
+                return;
             }
             
-        } catch (err) {
-            typingIndicator.style.display = "none";
-            addMessage("Server error. Please try again.", null, true);
+            try {
+                const response = await fetch(`/export/${currentChatId}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Create a downloadable JSON file
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `chat-${currentChatId.substring(0, 8)}-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+            } catch (error) {
+                console.error('Error exporting chat:', error);
+                alert('Failed to export chat: ' + error.message);
+            }
+        }
+
+        // Load current chat from session
+        async function loadCurrentChat() {
+            try {
+                const response = await fetch('/chat/current');
+                const data = await response.json();
+                
+                if (data.current_chat_id) {
+                    await loadChat(data.current_chat_id);
+                }
+            } catch (error) {
+                console.error('Error loading current chat:', error);
+            }
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'message';
+            errorDiv.innerHTML = `
+                <div class="avatar bot-avatar">!</div>
+                <div class="message-content">
+                    <div class="message-text" style="color: #dc3545;">${message}</div>
+                </div>
+            `;
+            messagesContainer.appendChild(errorDiv);
+            scrollToBottom();
+        }
+
+        // Event Listeners
+        newChatBtn.addEventListener('click', createNewChat);
+        
+        sendBtn.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        chatTitleInput.addEventListener('input', () => {
+            saveTitleBtn.classList.add('visible');
+        });
+        
+        saveTitleBtn.addEventListener('click', updateChatTitle);
+        
+        exportBtn.addEventListener('click', exportChat);
+        
+        chatTitleInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                updateChatTitle();
+            }
+        });
+
+        // Auto-focus input
+        messageInput.focus();
+
+        const chatSearchInput = document.getElementById('chat-search');
+        let allChats = []; // Store original chats
+
+        // Update loadChats function
+        async function loadChats() {
+        try {
+            const response = await fetch('/chats');
+            const data = await response.json();
+            chats = data.chats || [];
+            allChats = [...chats]; // Keep a copy for filtering
+            renderChatList();
+        } catch (error) {
+            console.error('Error loading chats:', error);
         }
     }
-    
-    // Event listeners
-    sendBtn.onclick = sendMessage;
-    clearBtn.onclick = clearChat;
-    
-    input.addEventListener("keypress", function (e) {
-        if (e.key === "Enter") {
-            sendMessage();
-        }
-    });
-    
-    // Load history when page loads
-    window.addEventListener('load', loadHistory);
-    
-    // Add some helpful commands
-    input.addEventListener('input', function() {
-        const text = this.value.toLowerCase();
-        if (text === '/help') {
-            setTimeout(() => {
-                addMessage("Available commands: /clear - clear chat history, /new - start new chat", null, true);
-                this.value = '';
-            }, 100);
-        }
-    });
-</script>
 
+    // Add search functionality
+    chatSearchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase().trim();
+        
+        if (!searchTerm) {
+            chats = [...allChats];
+        } else {
+            chats = allChats.filter(chat => 
+                chat.title.toLowerCase().includes(searchTerm)
+            );
+        }
+        renderChatList();
+    });
+    </script>
 </body>
 </html>
